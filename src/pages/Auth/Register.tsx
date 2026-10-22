@@ -31,7 +31,7 @@ export default function Register() {
       const { error: profileError } = await supabase
         .from('tuk_hackathon_profiles')
         .insert([
-          { id: authData.user.id, role, full_name: fullName }
+          { id: authData.user.id, role, full_name: fullName, email }
         ]);
         
       if (profileError) {

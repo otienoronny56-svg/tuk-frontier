@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-import { ShieldAlert, Users, FolderKanban, Activity, Search, Target, FileText, UserPlus, HeartHandshake, RefreshCw, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
+import { ShieldAlert, Users, FolderKanban, Activity, Search, Target, FileText, UserPlus, HeartHandshake, RefreshCw, Plus, Trash2, Image as ImageIcon, Download } from 'lucide-react';
 
 // --- Sub-components for CMS Forms ---
 function FAQEditor({ data, onSave }: { data: any[], onSave: (val: any) => void }) {
@@ -291,6 +291,30 @@ export default function AdminDashboard() {
     const { error } = await supabase.from('tuk_hackathon_profiles').update({ role: newRole }).eq('id', userId);
     if (!error) setUsers(users.map(u => u.id === userId ? { ...u, role: newRole } : u));
     else alert("Error updating role: " + error.message);
+  };
+
+  const handleExportUsersCSV = () => {
+    if (!users || users.length === 0) {
+      alert("No users to export.");
+      return;
+    }
+    const headers = ['Full Name', 'Role', 'Email', 'Phone', 'User ID', 'Registered At'];
+    const rows = users.map(u => [
+      `"${(u.full_name || '').replace(/"/g, '""')}"`,
+      `"${(u.role || '').replace(/"/g, '""')}"`,
+      `"${(u.email || '').replace(/"/g, '""')}"`,
+      `"${(u.phone || '').replace(/"/g, '""')}"`,
+      `"${(u.id || '').replace(/"/g, '""')}"`,
+      `"${u.created_at ? new Date(u.created_at).toLocaleString() : ''}"`
+    ]);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `tuk_hackathon_participants_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleToggleSuspendTeam = async (teamId: string, currentStatus: boolean) => {
@@ -719,6 +743,18 @@ export default function AdminDashboard() {
         <div style={{ padding: '2rem', minHeight: '500px' }}>
           {activeTab === 'users' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div style={{ fontSize: '0.9rem', color: 'var(--muted-foreground)' }}>
+                  Total Registered Users: <strong style={{ color: 'var(--foreground)' }}>{users.length}</strong> {searchQuery && `(${filteredUsers.length} shown)`}
+                </div>
+                <button 
+                  onClick={handleExportUsersCSV}
+                  className="btn btn-outline" 
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 1rem', fontSize: '0.8rem', borderRadius: '8px', cursor: 'pointer' }}
+                >
+                  <Download size={14} /> Export Users (CSV)
+                </button>
+              </div>
               {filteredUsers.length === 0 ? <p className="text-center text-muted-foreground">No users found.</p> : null}
               {filteredUsers.map((user, idx) => (
                 <div key={user.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', padding: '1rem 1.25rem', background: 'var(--muted)', border: '1px solid var(--glass-border)', borderRadius: '1rem' }}>
