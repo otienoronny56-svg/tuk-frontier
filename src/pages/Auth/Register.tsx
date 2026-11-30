@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 
 export default function Register() {
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState('participant');
@@ -31,7 +32,7 @@ export default function Register() {
       const { error: profileError } = await supabase
         .from('tuk_hackathon_profiles')
         .insert([
-          { id: authData.user.id, role, full_name: fullName, email }
+          { id: authData.user.id, role, full_name: fullName, email, phone: phone.trim() }
         ]);
         
       if (profileError) {
@@ -68,6 +69,17 @@ export default function Register() {
               className="form-input" 
               value={email}
               onChange={e => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Phone Number</label>
+            <input 
+              type="tel" 
+              className="form-input" 
+              placeholder="+254 7XX XXX XXX"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
               required
             />
           </div>
